@@ -49,8 +49,7 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath $RUNNER_TEMP/QuickCalcTest.xcarchive \
             -exportOptionsPlist ExportOptions.plist \
-            -exportPath $RUNNER_TEMP/export \
-            -allowProvisioningUpdates
+            -exportPath $RUNNER_TEMP/export
       - name: Upload to TestFlight
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
