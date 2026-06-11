@@ -5,18 +5,22 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          echo "Available Xcode versions:"
+          ls /Applications/ | grep -i xcode
+          sudo xcode-select -s /Applications/Xcode_26.0.app 2>/dev/null || \
+          sudo xcode-select -s /Applications/Xcode_26_beta.app 2>/dev/null || \
+          sudo xcode-select -s /Applications/Xcode_26.app 2>/dev/null || \
+          (echo "Xcode 26 not found, using latest:" && sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)")
+          xcodebuild -version
       - name: Install XcodeGen
-        run: |
-          brew tap yonaskolb/XcodeGen https://github.com/yonaskolb/XcodeGen.git
-          brew install xcodegen
+        run: brew install xcodegen
       - name: Generate Xcode Project
-        run: |
-          xcodegen generate
-          # Fix project format for Xcode 15.4 compatibility
-          sed -i '' 's/objectVersion = 77/objectVersion = 56/' QuickCalcTest.xcodeproj/project.pbxproj || true
+        run: xcodegen generate
       - name: Install signing
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
