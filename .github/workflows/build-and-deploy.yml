@@ -5,13 +5,18 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          brew tap yonaskolb/XcodeGen https://github.com/yonaskolb/XcodeGen.git
+          brew install xcodegen
       - name: Generate Xcode Project
-        run: xcodegen generate
+        run: |
+          xcodegen generate
+          # Fix project format for Xcode 15.4 compatibility
+          sed -i '' 's/objectVersion = 77/objectVersion = 56/' QuickCalcTest.xcodeproj/project.pbxproj || true
       - name: Install signing
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
